@@ -1,0 +1,29 @@
+services:
+  # Node.js Express Web Service
+  - type: web
+    name: redis-location-server
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 8000
+      - key: REDIS_URL
+        fromService:
+          name: redis-location-store
+          type: keyvalue
+          property: connectionString
+  
+  # Render Key Value (Redis/Valkey) Instance
+  - type: keyvalue
+    name: redis-location-store
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: Allow all connections (adjust for production security)
